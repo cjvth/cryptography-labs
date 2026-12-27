@@ -5,6 +5,7 @@
 #include <exception>
 #include <queue>
 #include <cstdint>
+#include <sstream>
 #include <unordered_set>
 
 using namespace std;
@@ -69,15 +70,29 @@ static optional<vector<size_t> > find_chain(const size_t signed_by, const unorde
 
 
 int main() {
-    const std::unordered_set<size_t> trusted = {5};
-    constexpr size_t signed_by = 1;
+    while (true) {
+        string line;
+        cout << "Trusted CAs: ";
+        getline(cin, line);
+        stringstream ss(line);
+        unordered_set<size_t> trusted;
+        size_t x;
+        while (ss >> x)
+            trusted.insert(x);
+        size_t signed_by;
+        cout << "Certificate signed by: ";
+        cin >> signed_by;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    if (const auto trace = find_chain(signed_by, trusted)) {
-        for (const auto i: *trace) {
-            cout << i << " ";
+        if (const auto trace = find_chain(signed_by, trusted)) {
+            cout << "Found CA trace from trusted to given:" << endl;
+            for (const auto i: *trace) {
+                cout << i << " ";
+            }
+            cout << endl;
+        } else {
+            cout << "No path" << endl;
         }
         cout << endl;
-    } else {
-        cout << "No path" << endl;
     }
 }
